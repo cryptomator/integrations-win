@@ -39,7 +39,9 @@ jobs:
       uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
       with:
         languages: java
+    # Maven runs via mvnw.cmd: Git Bash on the runner lacks unzip, so the bash mvnw falls back to the .tar.gz distribution, which fails the SHA-256 check of the .zip
     - name: Build
-      run: ./mvnw -B compile -DskipTests
+      run: ./mvnw.cmd -B compile -DskipTests
+      shell: pwsh
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1

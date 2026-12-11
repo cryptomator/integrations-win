@@ -6,6 +6,7 @@ on:
 env:
   JAVA_VERSION: 25
 
+# Maven runs via mvnw.cmd in pwsh steps: Git Bash on the runner lacks unzip, so the bash mvnw falls back to the .tar.gz distribution, which fails the SHA-256 check of the .zip
 defaults:
   run:
     shell: bash
@@ -33,9 +34,11 @@ jobs:
           cache: 'maven'
       - name: Ensure to use tagged version
         if: startsWith(github.ref, 'refs/tags/')
-        run: ./mvnw versions:set --file ./pom.xml -DnewVersion=${GITHUB_REF##*/}
+        run: ./mvnw.cmd versions:set --file ./pom.xml "-DnewVersion=${env:GITHUB_REF_NAME}"
+        shell: pwsh
       - name: Build and Test
-        run: ./mvnw -B test --no-transfer-progress
+        run: ./mvnw.cmd -B test --no-transfer-progress
+        shell: pwsh
       - name: Sign DLLs with Azure Trusted Signing
         if: startsWith(github.ref, 'refs/tags/')
         uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
@@ -65,7 +68,8 @@ jobs:
           exclude-azure-developer-cli-credential: true
           exclude-interactive-browser-credential: true
       - name: Create JAR
-        run: ./mvnw -B verify --no-transfer-progress -DskipTests -DskipNativeCompile
+        run: ./mvnw.cmd -B verify --no-transfer-progress -DskipTests -DskipNativeCompile
+        shell: pwsh
       - name: Calculate Checksums
         id: checksums
         shell: pwsh
@@ -113,12 +117,17 @@ jobs:
           mvn-server-repository-origins: central:https://central.sonatype.com
       - name: Enforce to use tagged version
         if: startsWith(github.ref, 'refs/tags/')
-        run: ./mvnw versions:set -B -DnewVersion="${GITHUB_REF##*/}"
+        run: ./mvnw.cmd versions:set -B "-DnewVersion=${env:GITHUB_REF_NAME}"
+        shell: pwsh
       - name: Verify project version is -SNAPSHOT
         if: startsWith(github.ref, 'refs/tags/') == false
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate "-Dexpression=project.version" -q -DforceStdout)
-          test "${PROJECT_VERSION: -9}" = "-SNAPSHOT"
+          $projectVersion = "$(./mvnw.cmd help:evaluate "-Dexpression=project.version" -q -DforceStdout)"
+          if (-not $projectVersion.EndsWith('-SNAPSHOT')) {
+            Write-Error "Project version ${projectVersion} is not a -SNAPSHOT version"
+            exit 1
+          }
+        shell: pwsh
       - name: Download JAR with signed DLLs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -128,7 +137,8 @@ jobs:
           JAR_PATH=$(ls ./*.jar | grep -v -E '(-sources|-javadoc)\.jar$' | head -n1)
           jar --extract --file="$JAR_PATH" --dir ./src/main/resources integrations-x64.dll integrations-arm64.dll
       - name: Deploy to Maven Central
-        run: ./mvnw deploy -B -DskipTests -DskipITs -DskipNativeCompile -Psign,deploy-central --no-transfer-progress
+        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile "-Psign,deploy-central" --no-transfer-progress
+        shell: pwsh
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
@@ -156,12 +166,17 @@ jobs:
           cache: 'maven'
       - name: Enforce to use tagged version 
         if: startsWith(github.ref, 'refs/tags/')
-        run: ./mvnw versions:set -B -DnewVersion="${GITHUB_REF##*/}"
+        run: ./mvnw.cmd versions:set -B "-DnewVersion=${env:GITHUB_REF_NAME}"
+        shell: pwsh
       - name: Verify project version is -SNAPSHOT
         if: startsWith(github.ref, 'refs/tags/') == false
         run: |
-          PROJECT_VERSION=$(./mvnw help:evaluate "-Dexpression=project.version" -q -DforceStdout)
-          test "${PROJECT_VERSION: -9}" = "-SNAPSHOT"
+          $projectVersion = "$(./mvnw.cmd help:evaluate "-Dexpression=project.version" -q -DforceStdout)"
+          if (-not $projectVersion.EndsWith('-SNAPSHOT')) {
+            Write-Error "Project version ${projectVersion} is not a -SNAPSHOT version"
+            exit 1
+          }
+        shell: pwsh
       - name: Download JAR with signed DLLs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -171,7 +186,8 @@ jobs:
           JAR_PATH=$(ls ./*.jar | grep -v -E '(-sources|-javadoc)\.jar$' | head -n1)
           jar --extract --file="$JAR_PATH" --dir ./src/main/resources integrations-x64.dll integrations-arm64.dll
       - name: Deploy to GitHub Packages
-        run: ./mvnw deploy -B -DskipTests -DskipITs -DskipNativeCompile -Psign,deploy-github --no-transfer-progress
+        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile "-Psign,deploy-github" --no-transfer-progress
+        shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAVEN_GPG_PASSPHRASE: ${{ secrets.RELEASES_GPG_PASSPHRASE }}
