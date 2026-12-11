@@ -137,7 +137,7 @@ jobs:
           JAR_PATH=$(ls ./*.jar | grep -v -E '(-sources|-javadoc)\.jar$' | head -n1)
           jar --extract --file="$JAR_PATH" --dir ./src/main/resources integrations-x64.dll integrations-arm64.dll
       - name: Deploy to Maven Central
-        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile -Psign,deploy-central --no-transfer-progress
+        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile "-Psign,deploy-central" --no-transfer-progress
         shell: pwsh
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
@@ -186,7 +186,7 @@ jobs:
           JAR_PATH=$(ls ./*.jar | grep -v -E '(-sources|-javadoc)\.jar$' | head -n1)
           jar --extract --file="$JAR_PATH" --dir ./src/main/resources integrations-x64.dll integrations-arm64.dll
       - name: Deploy to GitHub Packages
-        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile -Psign,deploy-github --no-transfer-progress
+        run: ./mvnw.cmd deploy -B -DskipTests -DskipITs -DskipNativeCompile "-Psign,deploy-github" --no-transfer-progress
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
