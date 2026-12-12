@@ -569,6 +569,35 @@
 								</configuration>
 							</execution>
 							<execution>
+								<id>jextract-shell</id>
+								<goals>
+									<goal>sources</goal>
+								</goals>
+								<configuration>
+									<targetPackage>org.cryptomator.windows.capi.shell</targetPackage>
+									<headerFile>${project.basedir}/src/main/resources/shell_helper.h</headerFile>
+									<headerClassName>Shell_h</headerClassName>
+									<libraries>
+										<library>Shell32</library>
+										<library>Ole32</library>
+									</libraries>
+									<includeFunctions>
+										<includeFunction>CoInitializeEx</includeFunction>
+										<includeFunction>CoUninitialize</includeFunction>
+										<includeFunction>SHParseDisplayName</includeFunction>
+										<includeFunction>SHOpenFolderAndSelectItems</includeFunction>
+										<includeFunction>ILFree</includeFunction>
+										<includeFunction>ShellExecuteW</includeFunction>
+									</includeFunctions>
+									<includeConstants>
+										<includeConstant>COINIT_APARTMENTTHREADED</includeConstant>
+										<includeConstant>COINIT_DISABLE_OLE1DDE</includeConstant>
+										<includeConstant>RPC_E_CHANGED_MODE</includeConstant>
+										<includeConstant>SW_SHOWNORMAL</includeConstant>
+									</includeConstants>
+								</configuration>
+							</execution>
+							<execution>
 								<id>jextract-common</id>
 								<goals>
 									<goal>sources</goal>
