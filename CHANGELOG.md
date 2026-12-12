@@ -9,7 +9,8 @@ Changes to prior versions can be found on the [GitHub release page](https://gith
 
 ## [Unreleased](https://github.com/cryptomator/integrations-win/compare/1.8.0...HEAD)
 
-No changes yet.
+### Changed
+* `ExplorerRevealPathService` calls the Windows shell APIs `SHOpenFolderAndSelectItems` and `ShellExecuteW` instead of starting `explorer.exe`
 
 
 ## [1.8.0](https://github.com/cryptomator/integrations-win/releases/tag/1.8.0) - 2026-11-18
