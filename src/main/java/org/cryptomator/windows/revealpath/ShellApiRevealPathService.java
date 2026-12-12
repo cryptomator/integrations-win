@@ -19,7 +19,7 @@ import static org.cryptomator.windows.capi.shell.Shell_h.*;
 
 @Priority(100)
 @OperatingSystem(OperatingSystem.Value.WINDOWS)
-public class ExplorerRevealPathService implements RevealPathService {
+public class ShellApiRevealPathService implements RevealPathService {
 
 	@Override
 	public void reveal(Path p) throws RevealFailedException {
