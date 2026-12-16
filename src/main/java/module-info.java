@@ -8,7 +8,7 @@ import org.cryptomator.windows.autostart.WindowsAutoStart;
 import org.cryptomator.windows.keychain.WindowsHelloKeychainAccess;
 import org.cryptomator.windows.keychain.WindowsProtectedKeychainAccess;
 import org.cryptomator.windows.quickaccess.ExplorerQuickAccessService;
-import org.cryptomator.windows.revealpath.ExplorerRevealPathService;
+import org.cryptomator.windows.revealpath.ShellApiRevealPathService;
 import org.cryptomator.windows.uiappearance.WinUiAppearanceProvider;
 import org.cryptomator.windows.update.InstallerUpdateMechanism;
 
@@ -24,7 +24,7 @@ module org.cryptomator.integrations.win {
 	provides AutoStartProvider with WindowsAutoStart;
 	provides KeychainAccessProvider with WindowsProtectedKeychainAccess, WindowsHelloKeychainAccess;
 	provides UiAppearanceProvider with WinUiAppearanceProvider;
-	provides RevealPathService with ExplorerRevealPathService;
+	provides RevealPathService with ShellApiRevealPathService;
 	provides QuickAccessService with ExplorerQuickAccessService;
 	provides UpdateMechanism with InstallerUpdateMechanism;
 

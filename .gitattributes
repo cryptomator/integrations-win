@@ -1,1 +1,3 @@
-*.cmd eol=crlf
+# The Maven Wrapper plugin generates mvnw.cmd with CRLF line endings. Store it byte-for-byte, so that regenerating it (e.g. by Dependabot) doesn't show up as a full-file change.
+mvnw.cmd -text
+build.cmd eol=crlf

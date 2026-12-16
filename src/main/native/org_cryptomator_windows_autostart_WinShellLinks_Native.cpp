@@ -52,12 +52,14 @@ JNIEXPORT jint JNICALL Java_org_cryptomator_windows_autostart_WinShellLinks_0002
     LPCWSTR link_description = (LPCWSTR) env->GetByteArrayElements(description, NULL);
 
     //initialize
-    int initResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
+    HRESULT initResult = CoInitializeEx(NULL, COINIT_APARTMENTTHREADED);
     if( initResult == S_OK || initResult == S_FALSE || initResult == RPC_E_CHANGED_MODE) {
         // compute
         hres = CreateLink(link_target, link_location, link_description);
-        // uninitialize
-        CoUninitialize();
+        // uninitialize only if this call initialized COM; RPC_E_CHANGED_MODE means the thread was already initialized by someone else
+        if (SUCCEEDED(initResult)) {
+            CoUninitialize();
+        }
     } else {
         hres = initResult; //error of the type E_INVALIDARG, E_OUTOFMEMORY or E_UNEXPECTED
     }

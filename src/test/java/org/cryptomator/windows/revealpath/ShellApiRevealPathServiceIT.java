@@ -9,9 +9,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-public class ExplorerRevealPathServiceIT {
+public class ShellApiRevealPathServiceIT {
 
-	ExplorerRevealPathService service = new ExplorerRevealPathService();
+	ShellApiRevealPathService service = new ShellApiRevealPathService();
 
 	@Test
 	public void testReveal(@TempDir Path tmpDir) throws IOException {
