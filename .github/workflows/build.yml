@@ -31,7 +31,15 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'maven'
+          cache-jdk: 'true'
+      # Replaces setup-java's Maven cache, which has no fallback after pom.xml changes; only this job saves, so the full dependency set is cached.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '**/maven-wrapper.properties') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Ensure to use tagged version
         if: startsWith(github.ref, 'refs/tags/')
         run: ./mvnw.cmd versions:set --file ./pom.xml "-DnewVersion=${env:GITHUB_REF_NAME}"
@@ -110,11 +118,18 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: ${{ env.JAVA_VERSION }}
-          cache: 'maven'
+          cache-jdk: 'true'
           server-id: central
           server-username-env-var: MAVEN_CENTRAL_USERNAME
           server-password-env-var: MAVEN_CENTRAL_PASSWORD
           mvn-server-repository-origins: central:https://central.sonatype.com
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '**/maven-wrapper.properties') }}
+          restore-keys: maven-${{ runner.os }}-
       - name: Enforce to use tagged version
         if: startsWith(github.ref, 'refs/tags/')
         run: ./mvnw.cmd versions:set -B "-DnewVersion=${env:GITHUB_REF_NAME}"
@@ -163,8 +178,15 @@ jobs:
         with:
           java-version: ${{ env.JAVA_VERSION }}
           distribution: 'temurin'
-          cache: 'maven'
-      - name: Enforce to use tagged version 
+          cache-jdk: 'true'
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml', '**/maven-wrapper.properties') }}
+          restore-keys: maven-${{ runner.os }}-
+      - name: Enforce to use tagged version
         if: startsWith(github.ref, 'refs/tags/')
         run: ./mvnw.cmd versions:set -B "-DnewVersion=${env:GITHUB_REF_NAME}"
         shell: pwsh
