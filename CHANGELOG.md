@@ -10,7 +10,12 @@ Changes to prior versions can be found on the [GitHub release page](https://gith
 ## [Unreleased](https://github.com/cryptomator/integrations-win/compare/1.8.0...HEAD)
 
 ### Changed
-* Renamed `ExplorerRevealPathService` to `ShellApiRevealPathService`, which calls the Windows shell APIs `SHOpenFolderAndSelectItems` and `ShellExecuteW` instead of starting `explorer.exe`
+* Renamed `ExplorerRevealPathService` to `ShellApiRevealPathService`, which calls the Windows shell APIs `SHOpenFolderAndSelectItems` and `ShellExecuteW` instead of starting `explorer.exe` ([#183](https://github.com/cryptomator/integrations-win/pull/183))
+* Update dependencies
+  - `com.fasterxml.jackson.core:jackson-databind` from 2.21.8 to 2.21.9
+
+### Fixed
+* Fixed that creating the autostart shortcut uninitialized COM on the calling thread even if the thread had already been initialized by someone else in multithreaded mode
 
 
 ## [1.8.0](https://github.com/cryptomator/integrations-win/releases/tag/1.8.0) - 2026-11-18
