@@ -70,7 +70,7 @@
 
 		<!-- jextract props -->
 		<win.umHeaderPath>C:\Program Files (x86)\Windows Kits\10\Include\${win.sdk.version}\um</win.umHeaderPath>
-		<jextract.executable>jextract</jextract.executable>
+		<jextract.executable>jextract.bat</jextract.executable>
 	</properties>
 
 	<licenses>
